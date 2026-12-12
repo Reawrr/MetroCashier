@@ -2,10 +2,12 @@
 import axios from 'axios';
 
 const normalizeBaseUrl = (rawUrl) => {
-  const cleaned = String(rawUrl || '')
+  let cleaned = String(rawUrl || '')
     .trim()
     .replace(/^["']|["']$/g, '')
     .replace(/\/+$/, '');
+
+  cleaned = cleaned.replace(/\/api$/i, '');
 
   if (!cleaned) {
     return import.meta.env.PROD

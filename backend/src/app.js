@@ -44,6 +44,13 @@ app.use('/dashboard', dashboardRoutes);
 app.use('/sales', salesRoutes);
 app.use('/mutasi', mutasiRoutes);
 
+// Alias /api/* agar kompatibel jika VITE_API_URL diakhiri /api
+app.use('/api/auth', authRoutes);
+app.use('/api/product', productRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/sales', salesRoutes);
+app.use('/api/mutasi', mutasiRoutes);
+
 app.get('/', async (req, res) => {
   try {
     const result = await pool.query(
@@ -52,10 +59,11 @@ app.get('/', async (req, res) => {
 
     res.json(result.rows[0]);
   } catch (error) {
-    console.error(error);
+    console.error('Database healthcheck error:', error);
 
     res.status(500).json({
-      error: 'Database error'
+      error: 'Database error',
+      details: error.code || error.message
     });
   }
 });
