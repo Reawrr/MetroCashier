@@ -1,6 +1,11 @@
 require('dotenv').config();
 
+const dns = require('dns');
 const { Pool } = require('pg');
+
+if (typeof dns.setDefaultResultOrder === 'function') {
+    dns.setDefaultResultOrder('ipv4first');
+}
 
 const rawDatabaseUrl = String(process.env.DATABASE_URL || '')
     .trim()

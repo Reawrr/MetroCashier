@@ -458,7 +458,7 @@ export default function AdminDashboard() {
   const hasLoadedActiveTab = activeTab === "daily" ? Boolean(dailyData) : Boolean(monthlyData);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 print:bg-white">
       <Navbar />
 
       {loading && !hasLoadedActiveTab ? (
@@ -501,9 +501,9 @@ export default function AdminDashboard() {
           </div>
         </div>
       ) : (
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 print:max-w-none print:px-0 print:py-0">
           {/* Header & Mode Switcher */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 print:hidden">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -604,6 +604,18 @@ export default function AdminDashboard() {
                         <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                       </svg>
                       Unduh CSV
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      disabled={!monthlyData}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 disabled:opacity-50 transition shadow-sm cursor-pointer"
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                      </svg>
+                      Print / PDF
                     </button>
                   </>
                 )}
@@ -997,24 +1009,42 @@ export default function AdminDashboard() {
             </>
           ) : (
             <>
+              {/* PRINT HEADER (Hanya tampil saat print / Save as PDF) */}
+              <div className="hidden print:block border-b-2 border-slate-800 pb-4 mb-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h1 className="text-xl font-bold text-slate-900">
+                      METRO CASHIER — LAPORAN PENJUALAN BULANAN
+                    </h1>
+                    <p className="text-sm text-slate-600 mt-0.5">
+                      Periode: <span className="font-semibold">{formatDisplayMonth(selectedMonth)}</span>
+                    </p>
+                  </div>
+                  <div className="text-right text-xs text-slate-600">
+                    <p>Dicetak oleh: <span className="font-semibold">{monthlyData?.adminUsername || "Admin"}</span></p>
+                    <p>Tanggal cetak: {formatDisplayDate(todayDate)}</p>
+                  </div>
+                </div>
+              </div>
+
               {/* MONTHLY VIEW */}
-              <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                <div className="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-2xl p-5 text-white shadow-md shadow-indigo-600/15 relative overflow-hidden">
-                  <div className="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-white/10 blur-sm" />
+              <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 print:grid-cols-4 print:gap-3">
+                <div className="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-2xl p-5 text-white shadow-md shadow-indigo-600/15 relative overflow-hidden print:bg-none print:bg-white print:text-slate-900 print:border print:border-slate-300 print:shadow-none">
+                  <div className="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-white/10 blur-sm print:hidden" />
                   <div className="flex items-center justify-between mb-3 relative">
-                    <span className="text-sm font-medium text-indigo-100">
+                    <span className="text-sm font-medium text-indigo-100 print:text-slate-600">
                       Total Omzet Bulanan
                     </span>
-                    <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                    <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center print:hidden">
                       <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
                     </div>
                   </div>
-                  <p className="text-2xl font-bold tracking-tight relative">
+                  <p className="text-2xl font-bold tracking-tight relative print:text-lg">
                     Rp {formatRupiah(monthlySummary.totalIncome)}
                   </p>
-                  <p className="text-xs text-indigo-100 mt-2 relative">
+                  <p className="text-xs text-indigo-100 mt-2 relative print:text-slate-600">
                     {monthlySummary.totalTransactions} transaksi • {monthlySummary.totalItemsSold} item terjual
                   </p>
                 </div>
@@ -1087,7 +1117,7 @@ export default function AdminDashboard() {
               </section>
 
               {/* Monthly Daily Bar Chart */}
-              <section className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <section className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm print:hidden">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
                   <div>
                     <h2 className="text-base font-bold text-slate-900">
@@ -1301,6 +1331,47 @@ export default function AdminDashboard() {
                     products={monthlyTopProducts}
                   />
                 </div>
+              </section>
+
+              {/* PRINT ONLY: Rincian Harian */}
+              <section className="hidden print:block bg-white border border-slate-300 rounded-xl overflow-hidden mt-4">
+                <div className="px-4 py-3 border-b border-slate-300 bg-slate-50">
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Rincian Penjualan Harian — {formatDisplayMonth(selectedMonth)}
+                  </h2>
+                </div>
+                {monthlyDailyBreakdown.filter((d) => d.transactions > 0).length === 0 ? (
+                  <p className="p-4 text-xs text-slate-500">
+                    Belum ada transaksi pada bulan ini.
+                  </p>
+                ) : (
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 border-b border-slate-300 text-slate-600">
+                      <tr>
+                        <th className="px-4 py-2 font-semibold">Tanggal</th>
+                        <th className="px-4 py-2 font-semibold text-center">Transaksi</th>
+                        <th className="px-4 py-2 font-semibold">QRIS</th>
+                        <th className="px-4 py-2 font-semibold">Tunai</th>
+                        <th className="px-4 py-2 font-semibold text-right">Total Omzet</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                      {monthlyDailyBreakdown
+                        .filter((d) => d.transactions > 0)
+                        .map((day) => (
+                          <tr key={day.date}>
+                            <td className="px-4 py-2 font-medium text-slate-800">{day.date}</td>
+                            <td className="px-4 py-2 text-center text-slate-700">{day.transactions}</td>
+                            <td className="px-4 py-2 text-slate-700">Rp {formatRupiah(day.qris)}</td>
+                            <td className="px-4 py-2 text-slate-700">Rp {formatRupiah(day.tunai)}</td>
+                            <td className="px-4 py-2 text-right font-bold text-slate-900">
+                              Rp {formatRupiah(day.total)}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                )}
               </section>
             </>
           )}
