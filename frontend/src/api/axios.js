@@ -1,10 +1,27 @@
 
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const normalizeBaseUrl = (rawUrl) => {
+  const cleaned = String(rawUrl || '')
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\/+$/, '');
+
+  if (!cleaned) {
+    return import.meta.env.PROD
+      ? 'https://metrocashier-production.up.railway.app'
+      : 'http://localhost:3000';
+  }
+
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned;
+  }
+
+  return `https://${cleaned}`;
+};
 
 const api = axios.create({
-  baseURL: API_URL || 'http://localhost:3000',
+  baseURL: normalizeBaseUrl(import.meta.env.VITE_API_URL),
   headers: {
     'Content-Type': 'application/json'
   }
